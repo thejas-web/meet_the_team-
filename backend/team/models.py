@@ -21,6 +21,7 @@ class Team(BaseModel):
     first_name = models.CharField(max_length=200, null=True, blank=True)
     last_name  = models.CharField(max_length=200, null=True, blank=True)
     designation = models.CharField(max_length=300, null=True, blank=True)
+    email = models.EmailField(null=True, blank=True)
 
     office_location = models.CharField(max_length=250, null=True, blank=True)
 

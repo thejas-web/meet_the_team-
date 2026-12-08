@@ -15,6 +15,36 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis_cache_dev
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_dev:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+        test: ["CMD", "redis-cli", "ping"]
+        interval: 5s
+        timeout: 3s
+        retries: 5
+
+  celery_worker:
+    build: ./backend
+    container_name: celery_worker_dev
+    restart: always
+    command: celery -A meet_team worker --loglevel=info
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .env.local
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   backend:
     build: ./backend
     container_name: django_backend_dev
@@ -30,6 +60,8 @@ services:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   frontend:
@@ -49,5 +81,6 @@ services:
 
 volumes:
   postgres_data_dev:
+  redis_data_dev:
   static_volume_dev:
   media_volume_dev:

@@ -86,6 +86,38 @@ TEMPLATES = [
 WSGI_APPLICATION = 'meet_team.wsgi.application'
 
 
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = os.getenv("REDIS_PORT", "6379")
+
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": f"redis://{REDIS_HOST}:{REDIS_PORT}/1",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+        "TIMEOUT": 300,
+        "KEY_PREFIX": "myproject",
+    }
+}
+
+
+
+CELERY_BROKER_URL = (
+    f"redis://{REDIS_HOST}:{REDIS_PORT}/"
+    f"{os.getenv('CELERY_BROKER_DB', '0')}"
+)
+
+CELERY_RESULT_BACKEND = (
+    f"redis://{REDIS_HOST}:{REDIS_PORT}/"
+    f"{os.getenv('CELERY_RESULT_DB', '2')}"
+)
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "Asia/Kolkata"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
@@ -94,6 +126,14 @@ DATABASES = {
         os.environ["DATABASE_URL"]
     )
     }
+
+FILER_STORAGES = {
+    "public": {
+        "main": {
+            "UPLOAD_TO": "team.filer_storage.filer_upload_to",
+        },
+    },
+}
 
 
 # Password validation

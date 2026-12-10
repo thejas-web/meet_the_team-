@@ -8,11 +8,14 @@ from core.pagination import CustomPagination
 from team.models import Team
 from django.core.cache import cache
 from .tasks import send_email,employee_reg_email_send
+from rest_framework.parsers import FormParser, MultiPartParser, JSONParser
+
 
 # Create your views here.
 
 class TeamView(GenericAPIView):
     pagination_class = CustomPagination
+    parser_classes = [MultiPartParser,FormParser,JSONParser]
 
     def get_serializer_class(self):
         if self.request.method == "GET":

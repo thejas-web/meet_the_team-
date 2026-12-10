@@ -2,7 +2,8 @@ from rest_framework import serializers
 from team.models import TeamSkill,Team
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
-
+from filer.models import File, Folder
+from filer.models import Image as FilerImage, Folder
 
 def get_full_url(request,file_obj):
     if file_obj:
@@ -49,11 +50,20 @@ class TeamSerializer(serializers.ModelSerializer):
 
 
 class TeamCreateSerializer(serializers.ModelSerializer):
+    skills = serializers.PrimaryKeyRelatedField(queryset=TeamSkill.objects.filter(is_published=True), many=True, required=False)
+    profile = serializers.FileField(required = False)
 
     class Meta:
         model = Team
         fields = "__all__"
         read_only_fields = ["created_at","updated_at","is_published"]
+
+    def validate_profile(self,value):
+        allowed_extensions = (".png", ".jpg", ".jpeg", ".webp")
+
+        if not value.name.lower().endswith(allowed_extensions):
+            raise serializers.ValidationError({"error":"Invalid file format provided"})
+        return value
 
     def validate(self, attrs):
         lookup_fields = ["first_name","last_name","email","designation","office_location"]
@@ -64,5 +74,18 @@ class TeamCreateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"error":f"{field} submitted only contains digits."})
             
         return attrs
+
+    def create(self, validated_data):
+        profile = validated_data.pop("profile",None)
+
+        if profile is not None:
+            folder,created = Folder.objects.get_or_create(name="team", parent=None)
+            file = FilerImage.objects.create(folder=folder,
+                                             file=profile,
+                                             original_filename=profile.name,
+                                            )
+            validated_data["profile"] = file
+
+        return super().create(validated_data)
 
 

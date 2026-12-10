@@ -45,3 +45,24 @@ class TeamSerializer(serializers.ModelSerializer):
         if difference.days > 0 or difference.months > 0:
             return f"{difference.years} +"
         return difference.years
+
+
+
+class TeamCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Team
+        fields = "__all__"
+        read_only_fields = ["created_at","updated_at","is_published"]
+
+    def validate(self, attrs):
+        lookup_fields = ["first_name","last_name","email","designation","office_location"]
+
+        for field in lookup_fields:
+            value = attrs.get(field)
+            if value.strip().isdigit():
+                raise serializers.ValidationError({"error":f"{field} submitted only contains digits."})
+            
+        return attrs
+
+

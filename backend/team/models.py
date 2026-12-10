@@ -18,14 +18,14 @@ class TeamSkill(BaseModel):
 class Team(BaseModel):
     profile = FilerFileField(on_delete=models.SET_NULL, null=True, blank=True, related_name="member_profile")
     
-    first_name = models.CharField(max_length=200, null=True, blank=True)
-    last_name  = models.CharField(max_length=200, null=True, blank=True)
-    designation = models.CharField(max_length=300, null=True, blank=True)
-    email = models.EmailField(null=True, blank=True)
+    first_name = models.CharField(max_length=200, null=False, blank=False)
+    last_name  = models.CharField(max_length=200, null=False, blank=False)
+    designation = models.CharField(max_length=300, null=False, blank=False)
+    email = models.EmailField(null=False, blank=False)
 
-    office_location = models.CharField(max_length=250, null=True, blank=True)
+    office_location = models.CharField(max_length=250, null=False, blank=False)
 
-    joining_date = models.DateField(null=True, blank=True)
+    joining_date = models.DateField(null=False, blank=False)
     area_of_work = RichTextField(null=True, blank=True)
     strength = RichTextField(null=True, blank=True)
     skills = models.ManyToManyField(TeamSkill, related_name="team_members", blank=True)

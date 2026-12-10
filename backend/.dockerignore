@@ -69,3 +69,11 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
+
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
